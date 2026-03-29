@@ -86,6 +86,7 @@ task :local_dev, [:all] do |_task, arguments|
       Dir.children(bidi_src).sort.each do |entry|
         src = File.join(bidi_src, entry)
         next unless File.file?(src) || File.symlink?(src)
+
         resolved_src = File.symlink?(src) ? File.realpath(src) : src
         dest = File.join(bidi_dest, entry)
         FileUtils.rm_rf(dest)
@@ -97,6 +98,7 @@ task :local_dev, [:all] do |_task, arguments|
       src = "#{bazel_bin}/#{dir}"
       dest = "#{lib_path}/#{dir}"
       next unless Dir.exist?(src)
+
       FileUtils.rm_rf(dest)
       FileUtils.cp_r(src, dest)
     end
