@@ -245,6 +245,7 @@ class FormHandlingTest extends JupiterTestBase {
 
   @Test
   @Ignore(value = SAFARI, reason = "Does not support alerts yet")
+  @Ignore(value = FIREFOX, reason = "Seems that alert is not triggered in Firefox anymore")
   public void handleFormWithJavascriptAction() {
     String url = appServer.whereIs("form_handling_js_submit.html");
     driver.get(url);
