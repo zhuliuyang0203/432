@@ -77,10 +77,24 @@ task :local_dev, [:all] do |_task, arguments|
 
   copy_all = arguments[:all] == 'all'
   if copy_all
-    FileUtils.rm_rf("#{lib_path}/common/devtools")
     FileUtils.cp_r("#{bazel_bin}/.", lib_path, remove_destination: true)
   else
-    %w[common/devtools common/linux common/mac common/windows].each do |dir|
+    bidi_src = "#{bazel_bin}/common/bidi"
+    bidi_dest = "#{lib_path}/common/bidi"
+    if Dir.exist?(bidi_src)
+      FileUtils.mkdir_p(bidi_dest)
+      Dir.children(bidi_src).sort.each do |entry|
+        src = File.join(bidi_src, entry)
+        next unless File.file?(src) || File.symlink?(src)
+
+        resolved_src = File.symlink?(src) ? File.realpath(src) : src
+        dest = File.join(bidi_dest, entry)
+        FileUtils.rm_rf(dest)
+        FileUtils.cp(resolved_src, dest)
+      end
+    end
+
+    %w[common/devtools common/linux common/macos common/windows].each do |dir|
       src = "#{bazel_bin}/#{dir}"
       dest = "#{lib_path}/#{dir}"
       next unless Dir.exist?(src)
